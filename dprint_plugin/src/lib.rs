@@ -3,8 +3,8 @@ use anyhow::Result;
 use dprint_core::{
     configuration::{ConfigKeyMap, GlobalConfiguration},
     plugins::{
-        CheckConfigUpdatesMessage, ConfigChange, FormatError, FormatResult, PluginInfo,
-        PluginResolveConfigurationResult, SyncFormatRequest, SyncHostFormatRequest,
+        is_same_text, CheckConfigUpdatesMessage, ConfigChange, FormatError, FormatResult,
+        PluginInfo, PluginResolveConfigurationResult, SyncFormatRequest, SyncHostFormatRequest,
         SyncPluginHandler,
     },
 };
@@ -27,6 +27,8 @@ impl SyncPluginHandler<FormatOptions> for PrettyYamlPluginHandler {
                 version
             ),
             update_url: Some("https://plugins.dprint.dev/g-plane/pretty_yaml/latest.json".into()),
+            supports_range_formatting: false,
+            skip_stable_format: false,
         }
     }
 
@@ -54,8 +56,10 @@ impl SyncPluginHandler<FormatOptions> for PrettyYamlPluginHandler {
         request: SyncFormatRequest<FormatOptions>,
         _: impl FnMut(SyncHostFormatRequest) -> FormatResult,
     ) -> FormatResult {
-        let format_result = format_text(std::str::from_utf8(&request.file_bytes)?, request.config);
-        match format_result {
+        let text = std::str::from_utf8(&request.file_bytes)?;
+        match format_text(text, request.config) {
+            // the host doesn't need the text back when it's already formatted
+            Ok(code) if is_same_text(&code, text) => Ok(None),
             Ok(code) => Ok(Some(code.into_bytes())),
             Err(err) => Err(FormatError::new(err)),
         }
