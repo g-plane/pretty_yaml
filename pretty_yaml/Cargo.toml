@@ -10,7 +10,7 @@ keywords = ["yaml", "formatter"]
 exclude = ["/tests"]
 
 [dependencies]
-rowan.workspace = true
+bumpalo.workspace = true
 serde = { version = "1.0", features = ["derive"], optional = true }
 tiny_pretty = "0.4"
 yaml_parser = { version = "0.3", path = "../yaml_parser" }

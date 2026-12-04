@@ -1,5 +1,5 @@
 use insta::{Settings, assert_snapshot, glob};
-use pretty_yaml::{config::FormatOptions, format_text};
+use pretty_yaml::{Arena, config::FormatOptions, format_text};
 use std::{collections::HashMap, fs, path::Path};
 
 #[test]
@@ -32,7 +32,8 @@ fn fmt_snapshot() {
 }
 
 fn run_format_test(path: &Path, input: &str, options: &FormatOptions) -> String {
-    let output = format_text(&input, &options)
+    let mut arena = Arena::new();
+    let output = format_text(&input, &options, &mut arena)
         .map_err(|err| format!("failed to format '{}': {:?}", path.display(), err))
         .unwrap();
     if options.language.trim_trailing_whitespaces {
@@ -42,7 +43,7 @@ fn run_format_test(path: &Path, input: &str, options: &FormatOptions) -> String 
             path.display()
         );
     }
-    let regression_format = format_text(&output, &options)
+    let regression_format = format_text(&output, &options, &mut arena)
         .map_err(|err| {
             format!(
                 "syntax error in stability test '{}': {:?}",

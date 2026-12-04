@@ -5,7 +5,8 @@ use std::{fs, path::Path};
 fn fail_snapshot() {
     glob!("fail/*.yaml", |path| {
         let input = fs::read_to_string(path).unwrap();
-        let err_msg = if let Err(err) = yaml_parser::parse(&input) {
+        let arena = yaml_parser::Arena::new();
+        let err_msg = if let Err(err) = yaml_parser::parse(&input, &arena) {
             err.to_string()
         } else {
             panic!("expected '{}' to fail", path.display());

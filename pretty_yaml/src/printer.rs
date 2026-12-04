@@ -1,12 +1,10 @@
 use crate::config::{LanguageOptions, ProseWrap, Quotes};
-use rowan::{
-    Direction,
-    ast::{AstChildren, AstNode},
-};
 use std::mem;
 use std::ops::Range;
 use tiny_pretty::Doc;
-use yaml_parser::{SyntaxElement, SyntaxKind, SyntaxNode, SyntaxToken, YamlLanguage, ast::*};
+use yaml_parser::{
+    AstChildren, AstNode, Direction, SyntaxElement, SyntaxKind, SyntaxNode, SyntaxToken, ast::*,
+};
 
 pub(super) struct Ctx<'a> {
     pub indent_width: usize,
@@ -17,7 +15,7 @@ pub(super) trait DocGen {
     fn doc(&self, ctx: &Ctx) -> Doc<'static>;
 }
 
-impl DocGen for Alias {
+impl DocGen for Alias<'_> {
     fn doc(&self, _: &Ctx) -> Doc<'static> {
         let mut docs = vec![Doc::text("*")];
         if let Some(name) = self.anchor_name() {
@@ -27,7 +25,7 @@ impl DocGen for Alias {
     }
 }
 
-impl DocGen for AnchorProperty {
+impl DocGen for AnchorProperty<'_> {
     fn doc(&self, _: &Ctx) -> Doc<'static> {
         let mut docs = vec![Doc::text("&")];
         if let Some(name) = self.anchor_name() {
@@ -37,7 +35,7 @@ impl DocGen for AnchorProperty {
     }
 }
 
-impl DocGen for Block {
+impl DocGen for Block<'_> {
     fn doc(&self, ctx: &Ctx) -> Doc<'static> {
         let mut docs = Vec::with_capacity(1);
         let mut trivia_after_props_docs = vec![];
@@ -88,7 +86,7 @@ impl DocGen for Block {
     }
 }
 
-impl DocGen for BlockMap {
+impl DocGen for BlockMap<'_> {
     fn doc(&self, ctx: &Ctx) -> Doc<'static> {
         Doc::list(format_line_break_separated_list::<_, BlockMapEntry, false>(
             self, ctx,
@@ -96,13 +94,13 @@ impl DocGen for BlockMap {
     }
 }
 
-impl DocGen for BlockMapEntry {
+impl DocGen for BlockMapEntry<'_> {
     fn doc(&self, ctx: &Ctx) -> Doc<'static> {
         format_key_value_pair(self.key(), self.colon(), self.value(), ctx)
     }
 }
 
-impl DocGen for BlockMapKey {
+impl DocGen for BlockMapKey<'_> {
     fn doc(&self, ctx: &Ctx) -> Doc<'static> {
         let question_mark = self.question_mark();
         if let Some(block) = self.block() {
@@ -113,7 +111,7 @@ impl DocGen for BlockMapKey {
     }
 }
 
-impl DocGen for BlockMapValue {
+impl DocGen for BlockMapValue<'_> {
     fn doc(&self, ctx: &Ctx) -> Doc<'static> {
         if let Some(block) = self.block() {
             block.doc(ctx)
@@ -125,7 +123,7 @@ impl DocGen for BlockMapValue {
     }
 }
 
-impl DocGen for BlockScalar {
+impl DocGen for BlockScalar<'_> {
     fn doc(&self, ctx: &Ctx) -> Doc<'static> {
         let node = self.syntax();
         Doc::list(
@@ -191,7 +189,7 @@ impl DocGen for BlockScalar {
     }
 }
 
-impl DocGen for BlockSeq {
+impl DocGen for BlockSeq<'_> {
     fn doc(&self, ctx: &Ctx) -> Doc<'static> {
         Doc::list(format_line_break_separated_list::<_, BlockSeqEntry, false>(
             self, ctx,
@@ -199,7 +197,7 @@ impl DocGen for BlockSeq {
     }
 }
 
-impl DocGen for BlockSeqEntry {
+impl DocGen for BlockSeqEntry<'_> {
     fn doc(&self, ctx: &Ctx) -> Doc<'static> {
         use crate::config::DashSpacing;
 
@@ -239,7 +237,7 @@ impl DocGen for BlockSeqEntry {
     }
 }
 
-impl DocGen for Directive {
+impl DocGen for Directive<'_> {
     fn doc(&self, ctx: &Ctx) -> Doc<'static> {
         let mut docs = Vec::with_capacity(2);
         docs.push(Doc::text("%"));
@@ -254,7 +252,7 @@ impl DocGen for Directive {
     }
 }
 
-impl DocGen for Document {
+impl DocGen for Document<'_> {
     fn doc(&self, ctx: &Ctx) -> Doc<'static> {
         let mut docs = Vec::with_capacity(2);
 
@@ -319,7 +317,7 @@ impl DocGen for Document {
     }
 }
 
-impl DocGen for Flow {
+impl DocGen for Flow<'_> {
     fn doc(&self, ctx: &Ctx) -> Doc<'static> {
         let mut docs = Vec::with_capacity(1);
         if let Some(properties) = self.properties() {
@@ -431,7 +429,7 @@ impl DocGen for Flow {
     }
 }
 
-impl DocGen for FlowMap {
+impl DocGen for FlowMap<'_> {
     fn doc(&self, ctx: &Ctx) -> Doc<'static> {
         if self
             .entries()
@@ -453,25 +451,25 @@ impl DocGen for FlowMap {
     }
 }
 
-impl DocGen for FlowMapEntries {
+impl DocGen for FlowMapEntries<'_> {
     fn doc(&self, ctx: &Ctx) -> Doc<'static> {
         format_flow_collection_entries(self, self.entries(), ctx)
     }
 }
 
-impl DocGen for FlowMapEntry {
+impl DocGen for FlowMapEntry<'_> {
     fn doc(&self, ctx: &Ctx) -> Doc<'static> {
         format_key_value_pair(self.key(), self.colon(), self.value(), ctx)
     }
 }
 
-impl DocGen for FlowMapKey {
+impl DocGen for FlowMapKey<'_> {
     fn doc(&self, ctx: &Ctx) -> Doc<'static> {
         format_key(self, self.question_mark(), self.flow(), ctx)
     }
 }
 
-impl DocGen for FlowMapValue {
+impl DocGen for FlowMapValue<'_> {
     fn doc(&self, ctx: &Ctx) -> Doc<'static> {
         self.flow()
             .map(|flow| flow.doc(ctx))
@@ -479,13 +477,13 @@ impl DocGen for FlowMapValue {
     }
 }
 
-impl DocGen for FlowPair {
+impl DocGen for FlowPair<'_> {
     fn doc(&self, ctx: &Ctx) -> Doc<'static> {
         format_key_value_pair(self.key(), self.colon(), self.value(), ctx)
     }
 }
 
-impl DocGen for FlowSeq {
+impl DocGen for FlowSeq<'_> {
     fn doc(&self, ctx: &Ctx) -> Doc<'static> {
         if self
             .entries()
@@ -507,13 +505,13 @@ impl DocGen for FlowSeq {
     }
 }
 
-impl DocGen for FlowSeqEntries {
+impl DocGen for FlowSeqEntries<'_> {
     fn doc(&self, ctx: &Ctx) -> Doc<'static> {
         format_flow_collection_entries(self, self.entries(), ctx)
     }
 }
 
-impl DocGen for FlowSeqEntry {
+impl DocGen for FlowSeqEntry<'_> {
     fn doc(&self, ctx: &Ctx) -> Doc<'static> {
         if let Some(flow) = self.flow() {
             flow.doc(ctx)
@@ -525,13 +523,13 @@ impl DocGen for FlowSeqEntry {
     }
 }
 
-impl DocGen for NonSpecificTag {
+impl DocGen for NonSpecificTag<'_> {
     fn doc(&self, _: &Ctx) -> Doc<'static> {
         Doc::text("!")
     }
 }
 
-impl DocGen for Properties {
+impl DocGen for Properties<'_> {
     fn doc(&self, ctx: &Ctx) -> Doc<'static> {
         Doc::list(
             self.syntax()
@@ -543,7 +541,7 @@ impl DocGen for Properties {
                         _ => Doc::text(token.to_string()),
                     },
                     SyntaxElement::Node(node) => {
-                        if let Some(anchor) = AnchorProperty::cast(node.clone()) {
+                        if let Some(anchor) = AnchorProperty::cast(node) {
                             anchor.doc(ctx)
                         } else if let Some(tag) = TagProperty::cast(node) {
                             tag.doc(ctx)
@@ -558,7 +556,7 @@ impl DocGen for Properties {
     }
 }
 
-impl DocGen for ReservedDirective {
+impl DocGen for ReservedDirective<'_> {
     fn doc(&self, _: &Ctx) -> Doc<'static> {
         let mut docs = Vec::with_capacity(3);
         if let Some(name) = self.directive_name() {
@@ -572,7 +570,7 @@ impl DocGen for ReservedDirective {
     }
 }
 
-impl DocGen for Root {
+impl DocGen for Root<'_> {
     fn doc(&self, ctx: &Ctx) -> Doc<'static> {
         let mut docs = format_line_break_separated_list::<_, Document, true>(self, ctx);
         docs.push(Doc::hard_line());
@@ -580,7 +578,7 @@ impl DocGen for Root {
     }
 }
 
-impl DocGen for ShorthandTag {
+impl DocGen for ShorthandTag<'_> {
     fn doc(&self, ctx: &Ctx) -> Doc<'static> {
         let mut docs = Vec::with_capacity(2);
         if let Some(tag_handle) = self.tag_handle() {
@@ -593,7 +591,7 @@ impl DocGen for ShorthandTag {
     }
 }
 
-impl DocGen for TagDirective {
+impl DocGen for TagDirective<'_> {
     fn doc(&self, ctx: &Ctx) -> Doc<'static> {
         let mut docs = vec![Doc::text("TAG")];
         if let Some(tag_handle) = self.tag_handle() {
@@ -608,7 +606,7 @@ impl DocGen for TagDirective {
     }
 }
 
-impl DocGen for TagHandle {
+impl DocGen for TagHandle<'_> {
     fn doc(&self, _: &Ctx) -> Doc<'static> {
         if let Some(primary) = self.primary() {
             Doc::text(primary.to_string())
@@ -622,7 +620,7 @@ impl DocGen for TagHandle {
     }
 }
 
-impl DocGen for TagProperty {
+impl DocGen for TagProperty<'_> {
     fn doc(&self, ctx: &Ctx) -> Doc<'static> {
         if let Some(shorthand) = self.shorthand_tag() {
             shorthand.doc(ctx)
@@ -636,7 +634,7 @@ impl DocGen for TagProperty {
     }
 }
 
-impl DocGen for YamlDirective {
+impl DocGen for YamlDirective<'_> {
     fn doc(&self, _: &Ctx) -> Doc<'static> {
         if let Some(version) = self.yaml_version() {
             Doc::text(format!("YAML {}", version.text()))
@@ -646,20 +644,20 @@ impl DocGen for YamlDirective {
     }
 }
 
-fn format_key<K, C>(
+fn format_key<'a, K, C>(
     key: &K,
-    question_mark: Option<SyntaxToken>,
+    question_mark: Option<SyntaxToken<'a>>,
     content: Option<C>,
     ctx: &Ctx,
 ) -> Doc<'static>
 where
-    K: AstNode<Language = YamlLanguage>,
-    C: AstNode<Language = YamlLanguage> + DocGen,
+    K: AstNode<'a>,
+    C: AstNode<'a> + DocGen,
 {
     let mut docs = Vec::with_capacity(1);
 
     let mut has_line_break = false;
-    let is_question_mark_omitted = question_mark.is_none() || can_omit_question_mark(key.syntax());
+    let is_question_mark_omitted = question_mark.is_none() || can_omit_question_mark(&key.syntax());
     if let Some(question_mark) = question_mark {
         if !is_question_mark_omitted {
             docs.push(Doc::text("?"));
@@ -727,15 +725,15 @@ where
     }
 }
 
-fn format_key_value_pair<K, V>(
+fn format_key_value_pair<'a, K, V>(
     key: Option<K>,
-    colon: Option<SyntaxToken>,
+    colon: Option<SyntaxToken<'a>>,
     value: Option<V>,
     ctx: &Ctx,
 ) -> Doc<'static>
 where
-    K: AstNode<Language = YamlLanguage> + DocGen,
-    V: AstNode<Language = YamlLanguage> + DocGen,
+    K: AstNode<'a> + DocGen,
+    V: AstNode<'a> + DocGen,
 {
     let mut docs = Vec::with_capacity(4);
 
@@ -746,7 +744,7 @@ where
             .syntax()
             .children_with_tokens()
             .any(|node| node.kind() == SyntaxKind::QUESTION_MARK)
-            && !can_omit_question_mark(key.syntax());
+            && !can_omit_question_mark(&key.syntax());
         docs.push(key.doc(ctx));
         if let Some(token) = key
             .syntax()
@@ -888,17 +886,21 @@ where
     Doc::list(docs).group()
 }
 
-struct FlowCollectionFormatter<'a> {
+struct FlowCollectionFormatter<'a, 'c> {
     open_text: &'static str,
     close_text: &'static str,
     space: Doc<'static>,
-    open_token: Option<SyntaxToken>,
-    close_token: Option<SyntaxToken>,
+    open_token: Option<SyntaxToken<'a>>,
+    close_token: Option<SyntaxToken<'a>>,
     prefer_single_line: bool,
-    ctx: &'a Ctx<'a>,
+    ctx: &'c Ctx<'c>,
 }
-impl<'a> FlowCollectionFormatter<'a> {
-    fn flow_seq(open: Option<SyntaxToken>, close: Option<SyntaxToken>, ctx: &'a Ctx) -> Self {
+impl<'a, 'c> FlowCollectionFormatter<'a, 'c> {
+    fn flow_seq(
+        open: Option<SyntaxToken<'a>>,
+        close: Option<SyntaxToken<'a>>,
+        ctx: &'c Ctx,
+    ) -> Self {
         Self {
             open_text: "[",
             close_text: "]",
@@ -916,7 +918,11 @@ impl<'a> FlowCollectionFormatter<'a> {
             ctx,
         }
     }
-    fn flow_map(open: Option<SyntaxToken>, close: Option<SyntaxToken>, ctx: &'a Ctx) -> Self {
+    fn flow_map(
+        open: Option<SyntaxToken<'a>>,
+        close: Option<SyntaxToken<'a>>,
+        ctx: &'c Ctx,
+    ) -> Self {
         Self {
             open_text: "{",
             close_text: "}",
@@ -1011,14 +1017,14 @@ impl<'a> FlowCollectionFormatter<'a> {
             .group()
     }
 }
-fn format_flow_collection_entries<N, Entry>(
+fn format_flow_collection_entries<'a, N, Entry>(
     node: &N,
-    entries: AstChildren<Entry>,
+    entries: AstChildren<'a, Entry>,
     ctx: &Ctx,
 ) -> Doc<'static>
 where
-    N: AstNode<Language = YamlLanguage>,
-    Entry: AstNode<Language = YamlLanguage> + DocGen,
+    N: AstNode<'a>,
+    Entry: AstNode<'a> + DocGen,
 {
     let mut docs = vec![];
     let mut entries = entries.peekable();
@@ -1072,13 +1078,13 @@ where
     Doc::list(docs)
 }
 
-fn format_line_break_separated_list<N, Item, const SKIP_SIDE_WS: bool>(
+fn format_line_break_separated_list<'a, N, Item, const SKIP_SIDE_WS: bool>(
     node: &N,
     ctx: &Ctx,
 ) -> Vec<Doc<'static>>
 where
-    N: AstNode<Language = YamlLanguage>,
-    Item: AstNode<Language = YamlLanguage> + DocGen,
+    N: AstNode<'a>,
+    Item: AstNode<'a> + DocGen,
 {
     let mut docs = Vec::with_capacity(2);
 
@@ -1127,7 +1133,7 @@ where
     docs
 }
 
-fn format_trivias_after_token(token: &SyntaxToken, ctx: &Ctx) -> Vec<Doc<'static>> {
+fn format_trivias_after_token(token: &SyntaxToken<'_>, ctx: &Ctx) -> Vec<Doc<'static>> {
     let mut _has_comment = false;
     format_trivias(
         token.siblings_with_tokens(Direction::Next),
@@ -1136,8 +1142,8 @@ fn format_trivias_after_token(token: &SyntaxToken, ctx: &Ctx) -> Vec<Doc<'static
     )
 }
 
-fn format_trivias(
-    it: impl Iterator<Item = SyntaxElement>,
+fn format_trivias<'a>(
+    it: impl Iterator<Item = SyntaxElement<'a>>,
     has_comment: &mut bool,
     ctx: &Ctx,
 ) -> Vec<Doc<'static>> {
@@ -1191,7 +1197,7 @@ fn format_trivias(
     docs
 }
 
-fn format_comment(token: &SyntaxToken, ctx: &Ctx) -> Doc<'static> {
+fn format_comment(token: &SyntaxToken<'_>, ctx: &Ctx) -> Doc<'static> {
     let text = token.text().trim_end();
     if ctx.options.format_comments {
         let content = text.strip_prefix('#').expect("comment must start with '#'");
@@ -1241,7 +1247,7 @@ fn format_quoted_scalar_line(s: &str, quotes_option: Option<&Quotes>) -> String 
     }
 }
 
-fn can_omit_question_mark(key: &SyntaxNode) -> bool {
+fn can_omit_question_mark(key: &SyntaxNode<'_>) -> bool {
     let parent = key.parent();
     // question mark can be omitted in flow map
     (parent
@@ -1364,7 +1370,7 @@ fn reflow(text: &str, docs: &mut Vec<Doc<'static>>) {
     }
 }
 
-fn should_ignore(node: &SyntaxNode, ctx: &Ctx) -> bool {
+fn should_ignore(node: &SyntaxNode<'_>, ctx: &Ctx) -> bool {
     // for the case that comment comes in the middle of a list of nodes
     node.prev_sibling_or_token()
         .and_then(|element| element.prev_sibling_or_token())

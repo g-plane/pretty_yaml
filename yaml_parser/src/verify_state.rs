@@ -8,7 +8,7 @@ use winnow::{
 pub(super) fn verify_state<'s, E, F>(mut predicate: F) -> impl ModalParser<Input<'s>, (), E>
 where
     E: ParserError<Input<'s>>,
-    F: FnMut(&State) -> bool,
+    F: FnMut(&State<'s>) -> bool,
 {
     trace("verify_state", move |input: &mut Input<'s>| {
         if predicate(&input.state) {

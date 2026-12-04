@@ -1,4 +1,4 @@
-use pretty_yaml::{config::FormatOptions, format_text};
+use pretty_yaml::{Arena, config::FormatOptions, format_text};
 use std::{env, error::Error, fs, io};
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -15,7 +15,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         }
     };
 
-    let formatted = format_text(&input, &options)?;
+    let formatted = format_text(&input, &options, &mut Arena::new())?;
     print!("{formatted}");
     Ok(())
 }

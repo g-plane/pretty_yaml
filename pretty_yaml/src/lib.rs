@@ -4,23 +4,31 @@ use crate::{
     config::FormatOptions,
     printer::{Ctx, DocGen},
 };
-use rowan::ast::AstNode;
 use tiny_pretty::{IndentKind, PrintOptions, print};
-use yaml_parser::{SyntaxError, ast::Root};
+pub use yaml_parser::Arena;
+use yaml_parser::{AstNode, SyntaxError, ast::Root};
 
 pub mod config;
 mod printer;
 
 /// Format the given source input.
-pub fn format_text(input: &str, options: &FormatOptions) -> Result<String, SyntaxError> {
-    let syntax = yaml_parser::parse(input)?;
+///
+/// Its syntax tree is parsed into `arena`, which is reset first, so keep one arena around to
+/// reuse its memory for every file, and drop it to free that memory.
+pub fn format_text(
+    input: &str,
+    options: &FormatOptions,
+    arena: &mut Arena,
+) -> Result<String, SyntaxError> {
+    arena.reset();
+    let syntax = yaml_parser::parse(input, arena)?;
     let root = Root::cast(syntax).expect("expected root node");
     Ok(print_tree(&root, options))
 }
 
 /// Print the given concrete syntax tree.
 /// You may use this when you already have the parsed CST.
-pub fn print_tree(root: &Root, options: &FormatOptions) -> String {
+pub fn print_tree(root: &Root<'_>, options: &FormatOptions) -> String {
     let ctx = Ctx {
         indent_width: options.layout.indent_width,
         options: &options.language,

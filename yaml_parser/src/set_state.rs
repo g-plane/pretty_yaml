@@ -4,7 +4,7 @@ use winnow::Parser;
 
 pub(super) struct SetState<'s, O, E, F, P>
 where
-    F: FnMut(&mut State),
+    F: FnMut(&mut State<'s>),
     P: Parser<Input<'s>, O, E>,
 {
     parser: P,
@@ -16,7 +16,7 @@ where
 
 impl<'s, O, E, F, P> Parser<Input<'s>, O, E> for SetState<'s, O, E, F, P>
 where
-    F: FnMut(&mut State),
+    F: FnMut(&mut State<'s>),
     P: Parser<Input<'s>, O, E>,
 {
     fn parse_next(&mut self, input: &mut Input<'s>) -> Result<O, E> {
@@ -30,7 +30,7 @@ where
 
 pub(super) trait ParserExt<'s, O, E, F, P>
 where
-    F: FnMut(&mut State),
+    F: FnMut(&mut State<'s>),
     P: Parser<Input<'s>, O, E>,
 {
     fn set_state(self, f: F) -> SetState<'s, O, E, F, P>;
@@ -38,7 +38,7 @@ where
 
 impl<'s, O, E, F, P> ParserExt<'s, O, E, F, P> for P
 where
-    F: FnMut(&mut State),
+    F: FnMut(&mut State<'s>),
     P: Parser<Input<'s>, O, E>,
 {
     fn set_state(self, f: F) -> SetState<'s, O, E, F, P> {

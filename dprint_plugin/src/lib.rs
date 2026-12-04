@@ -8,11 +8,15 @@ use dprint_core::{
         SyncPluginHandler,
     },
 };
-use pretty_yaml::{config::FormatOptions, format_text};
+use pretty_yaml::{config::FormatOptions, format_text, Arena};
 
 mod config;
 
-pub struct PrettyYamlPluginHandler;
+#[derive(Default)]
+pub struct PrettyYamlPluginHandler {
+    /// The arena that files are parsed into, which is reused for every file.
+    arena: Arena,
+}
 
 impl SyncPluginHandler<FormatOptions> for PrettyYamlPluginHandler {
     fn plugin_info(&mut self) -> PluginInfo {
@@ -57,7 +61,7 @@ impl SyncPluginHandler<FormatOptions> for PrettyYamlPluginHandler {
         _: impl FnMut(SyncHostFormatRequest) -> FormatResult,
     ) -> FormatResult {
         let text = std::str::from_utf8(&request.file_bytes)?;
-        match format_text(text, request.config) {
+        match format_text(text, request.config, &mut self.arena) {
             // the host doesn't need the text back when it's already formatted
             Ok(code) if is_same_text(&code, text) => Ok(None),
             Ok(code) => Ok(Some(code.into_bytes())),
@@ -69,6 +73,6 @@ impl SyncPluginHandler<FormatOptions> for PrettyYamlPluginHandler {
 #[cfg(target_arch = "wasm32")]
 dprint_core::generate_plugin_code!(
     PrettyYamlPluginHandler,
-    PrettyYamlPluginHandler,
+    PrettyYamlPluginHandler::default(),
     FormatOptions
 );

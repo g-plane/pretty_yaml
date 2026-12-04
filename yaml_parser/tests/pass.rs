@@ -5,7 +5,8 @@ use std::{fs, path::Path};
 fn pass_snapshot() {
     glob!("pass/*.yaml", |path| {
         let input = fs::read_to_string(path).unwrap();
-        let tree = match yaml_parser::parse(&input) {
+        let arena = yaml_parser::Arena::new();
+        let tree = match yaml_parser::parse(&input, &arena) {
             Ok(tree) => tree,
             Err(err) => panic!("failed to parse '{}': {err}", path.display()),
         };
