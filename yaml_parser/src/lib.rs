@@ -29,25 +29,27 @@ pub use self::error::SyntaxError;
 use self::{
     error::{PResult, ParseErr},
     indent::ParserExt as _,
+    scan::{multispace1, space1},
     set_state::ParserExt as _,
     verify_state::verify_state,
 };
 use rowan::{GreenNode, GreenToken, NodeOrToken};
 use winnow::{
     ModalParser, Parser,
-    ascii::{digit1, line_ending, multispace1, space1, take_escaped, till_line_ending},
+    ascii::{digit1, line_ending},
     combinator::{
         alt, cond, cut_err, dispatch, eof, fail, not, opt, peek, preceded, repeat, repeat_till,
         terminated, trace,
     },
     error::{StrContext, StrContextValue},
-    stream::Stateful,
+    stream::{Stateful, Stream as _},
     token::{any, none_of, one_of, take_till, take_while},
 };
 
 pub mod ast;
 mod error;
 mod indent;
+mod scan;
 mod set_state;
 mod verify_state;
 
@@ -263,18 +265,16 @@ fn alias(input: &mut Input) -> GreenResult {
 }
 
 fn anchor_name(input: &mut Input) -> GreenResult {
-    take_till(1.., |c| is_flow_indicator(c) || c.is_ascii_whitespace())
-        .parse_next(input)
-        .map(|text| tok(ANCHOR_NAME, text))
+    scan::take_till_byte(input, 1, |byte| {
+        scan::is_flow_indicator(byte) | scan::is_ascii_whitespace(byte)
+    })
+    .map(|text| tok(ANCHOR_NAME, text))
 }
 
 fn double_qouted_scalar(input: &mut Input) -> GreenResult {
     trace(
         "double_qouted_scalar",
-        (
-            '"',
-            cut_err((take_escaped(none_of(['\\', '"']), '\\', any), '"')),
-        )
+        ('"', cut_err((scan::double_quoted_text, '"')))
             .take()
             .context(StrContext::Expected(StrContextValue::CharLiteral('"'))),
     )
@@ -285,13 +285,7 @@ fn double_qouted_scalar(input: &mut Input) -> GreenResult {
 fn single_qouted_scalar(input: &mut Input) -> GreenResult {
     trace(
         "single_qouted_scalar",
-        (
-            '\'',
-            cut_err((
-                repeat::<_, _, (), _, _>(0.., alt((none_of('\'').void(), "''".void()))),
-                '\'',
-            )),
-        )
+        ('\'', cut_err((scan::single_quoted_text, '\'')))
             .take()
             .context(StrContext::Expected(StrContextValue::CharLiteral('\''))),
     )
@@ -397,43 +391,13 @@ fn plain_scalar_one_line(input: &mut Input) -> PResult<()> {
         .parse_next(input)
 }
 fn plain_scalar_chars(input: &mut Input) -> PResult<()> {
-    let safe_in = matches!(
-        input.state.bf_ctx,
-        BlockFlowCtx::FlowIn | BlockFlowCtx::FlowKey
-    );
-    repeat(
-        0..,
-        alt((
-            take_till(1.., move |c: char| {
-                c.is_ascii_whitespace() || c == ':' || safe_in && is_flow_indicator(c)
-            })
-            .void(),
-            terminated(
-                ':'.void(),
-                peek(none_of(move |c: char| {
-                    c.is_ascii_whitespace() || safe_in && is_flow_indicator(c)
-                })),
-            ),
-            terminated(
-                space1.void(),
-                peek(not(alt((
-                    one_of(move |c| {
-                        matches!(c, '\n' | '\r' | '#') || safe_in && is_flow_indicator(c)
-                    })
-                    .void(),
-                    (
-                        ':',
-                        one_of(move |c: char| {
-                            c.is_ascii_whitespace() || safe_in && is_flow_indicator(c)
-                        }),
-                    )
-                        .void(),
-                    eof.void(),
-                )))),
-            ),
-        )),
-    )
-    .parse_next(input)
+    let bytes = input.input.as_bytes();
+    let len = match input.state.bf_ctx {
+        BlockFlowCtx::FlowIn | BlockFlowCtx::FlowKey => scan::plain_scalar_chars_len::<true>(bytes),
+        _ => scan::plain_scalar_chars_len::<false>(bytes),
+    };
+    input.next_slice(len);
+    Ok(())
 }
 
 fn flow_sequence(input: &mut Input) -> GreenResult {
@@ -710,7 +674,7 @@ fn block_scalar(input: &mut Input) -> GreenResult {
                         linebreaks_or_spaces.verify(move |text: &str| {
                             detect_ws_indent(text).is_some_and(|detected| detected >= indent)
                         }),
-                        till_line_ending,
+                        scan::till_line_ending,
                     )
                         .verify(|(ws, line): &(&str, _)| {
                             !line.is_empty()
@@ -1211,7 +1175,7 @@ fn root(input: &mut Input) -> PResult<SyntaxNode> {
 }
 
 fn comment(input: &mut Input) -> GreenResult {
-    ('#', till_line_ending)
+    ('#', scan::till_line_ending)
         .take()
         .parse_next(input)
         .map(|text| tok(COMMENT, text))
@@ -1224,7 +1188,7 @@ fn space(input: &mut Input) -> GreenResult {
 }
 /// Without tabs.
 fn linebreaks_or_spaces<'s>(input: &mut Input<'s>) -> PResult<&'s str> {
-    take_while(1.., |c| c == ' ' || c == '\n' || c == '\r').parse_next(input)
+    scan::linebreaks_or_spaces(input)
 }
 fn ws(input: &mut Input) -> GreenResult {
     let text = multispace1.parse_next(input)?;
