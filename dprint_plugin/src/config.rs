@@ -144,6 +144,7 @@ pub(crate) fn resolve_config(
         file_matching: FileMatchingInfo {
             file_extensions: ["yaml", "yml"].into_iter().map(String::from).collect(),
             file_names: vec![],
+            additive: false,
         },
     }
 }

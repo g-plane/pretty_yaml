@@ -8,5 +8,5 @@ rowan = "0.16"
 
 [profile.release]
 lto = true
-opt-level = "s"
+opt-level = 3
 strip = "debuginfo"
