@@ -1,8 +1,8 @@
 ---
 source: yaml_parser/tests/fail.rs
 ---
-parse error at line 2, column 2
-  |
-2 |  - item1
-  |  ^
-invalid indentation
+error: syntax error at offset 14: invalid indentation
+  ┌─ wrong-indented-sequence-item.yaml:2:2
+  │
+2 │  - item1
+  │  ^

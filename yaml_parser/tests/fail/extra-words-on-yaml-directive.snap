@@ -1,7 +1,8 @@
 ---
 source: yaml_parser/tests/fail.rs
 ---
-parse error at line 1, column 1
-  |
-1 | %YAML 1.2 foo
-  | ^
+error: syntax error at offset 0: 
+  ┌─ extra-words-on-yaml-directive.yaml:1:1
+  │
+1 │ %YAML 1.2 foo
+  │ ^

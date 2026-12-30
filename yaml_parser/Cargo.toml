@@ -15,4 +15,5 @@ rowan.workspace = true
 winnow = "1.0"
 
 [dev-dependencies]
+codespan-reporting = "0.13"
 insta.workspace = true

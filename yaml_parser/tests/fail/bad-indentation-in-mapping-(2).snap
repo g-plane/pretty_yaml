@@ -1,8 +1,8 @@
 ---
 source: yaml_parser/tests/fail.rs
 ---
-parse error at line 3, column 4
-  |
-3 |    key2: "bad indentation"
-  |    ^
-expected `...`
+error: syntax error at offset 26: expected `...`
+  ┌─ bad-indentation-in-mapping-(2).yaml:3:4
+  │
+3 │    key2: "bad indentation"
+  │    ^

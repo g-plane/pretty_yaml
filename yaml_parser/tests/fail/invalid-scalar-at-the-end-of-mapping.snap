@@ -1,8 +1,8 @@
 ---
 source: yaml_parser/tests/fail.rs
 ---
-parse error at line 4, column 1
-  |
-4 | invalid
-  | ^
-expected `...`
+error: syntax error at offset 23: expected `...`
+  ┌─ invalid-scalar-at-the-end-of-mapping.yaml:4:1
+  │
+4 │ invalid
+  │ ^

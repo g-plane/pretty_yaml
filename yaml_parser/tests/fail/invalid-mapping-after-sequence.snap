@@ -1,8 +1,8 @@
 ---
 source: yaml_parser/tests/fail.rs
 ---
-parse error at line 3, column 1
-  |
-3 | invalid: x
-  | ^
-expected `...`
+error: syntax error at offset 16: expected `...`
+  ┌─ invalid-mapping-after-sequence.yaml:3:1
+  │
+3 │ invalid: x
+  │ ^

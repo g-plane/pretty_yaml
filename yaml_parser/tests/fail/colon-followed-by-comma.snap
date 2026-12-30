@@ -1,8 +1,8 @@
 ---
 source: yaml_parser/tests/fail.rs
 ---
-parse error at line 2, column 4
-  |
-2 | - :,
-  |    ^
-expected `...`
+error: syntax error at offset 7: expected `...`
+  ┌─ colon-followed-by-comma.yaml:2:4
+  │
+2 │ - :,
+  │    ^

@@ -1,8 +1,8 @@
 ---
 source: yaml_parser/tests/fail.rs
 ---
-parse error at line 2, column 11
-  |
-2 | - { y: z }- invalid
-  |           ^
-expected `...`
+error: syntax error at offset 14: expected `...`
+  ┌─ invalid-sequene-item-on-same-line-as-previous-item.yaml:2:11
+  │
+2 │ - { y: z }- invalid
+  │           ^

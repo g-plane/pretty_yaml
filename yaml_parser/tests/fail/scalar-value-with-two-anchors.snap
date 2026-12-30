@@ -1,8 +1,8 @@
 ---
 source: yaml_parser/tests/fail.rs
 ---
-parse error at line 4, column 3
-  |
-4 |   &v2 val2
-  |   ^
-expected `...`
+error: syntax error at offset 45: expected `...`
+  ┌─ scalar-value-with-two-anchors.yaml:4:3
+  │
+4 │   &v2 val2
+  │   ^

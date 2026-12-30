@@ -1,8 +1,8 @@
 ---
 source: yaml_parser/tests/fail.rs
 ---
-parse error at line 2, column 4
-  |
-2 |  k2: v2
-  |    ^
-expected `...`
+error: syntax error at offset 10: expected `...`
+  ┌─ wrong-indendation-in-mapping.yaml:2:4
+  │
+2 │  k2: v2
+  │    ^

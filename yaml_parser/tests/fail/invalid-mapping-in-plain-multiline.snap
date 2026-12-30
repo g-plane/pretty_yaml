@@ -1,8 +1,8 @@
 ---
 source: yaml_parser/tests/fail.rs
 ---
-parse error at line 3, column 10
-  |
-3 |   invalid: x
-  |          ^
-expected `...`
+error: syntax error at offset 18: expected `...`
+  ┌─ invalid-mapping-in-plain-multiline.yaml:3:10
+  │
+3 │   invalid: x
+  │          ^

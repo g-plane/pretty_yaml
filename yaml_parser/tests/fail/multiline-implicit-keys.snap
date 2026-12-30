@@ -1,8 +1,8 @@
 ---
 source: yaml_parser/tests/fail.rs
 ---
-parse error at line 2, column 1
-  |
-2 | c
-  | ^
-expected `...`
+error: syntax error at offset 8: expected `...`
+  ┌─ multiline-implicit-keys.yaml:2:1
+  │
+2 │ c
+  │ ^

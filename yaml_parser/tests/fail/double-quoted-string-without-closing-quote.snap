@@ -1,8 +1,8 @@
 ---
 source: yaml_parser/tests/fail.rs
 ---
-parse error at line 2, column 29
-  |
-2 | key: "missing closing quote
-  |                             ^
-expected `"`
+error: syntax error at offset 32: expected `"`
+  ┌─ double-quoted-string-without-closing-quote.yaml:3:1
+  │
+3 │ 
+  │ ^

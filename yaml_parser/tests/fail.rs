@@ -1,12 +1,22 @@
+use codespan_reporting::{
+    diagnostic::{Diagnostic, Label},
+    files::SimpleFile,
+    term,
+};
 use insta::{Settings, assert_snapshot, glob};
 use std::{fs, path::Path};
 
 #[test]
 fn fail_snapshot() {
+    let config = term::Config::default();
     glob!("fail/*.yaml", |path| {
         let input = fs::read_to_string(path).unwrap();
-        let err_msg = if let Err(err) = yaml_parser::parse(&input) {
-            err.to_string()
+        let err_msg = if let Err(error) = yaml_parser::parse(&input) {
+            let file = SimpleFile::new(path.file_name().unwrap().to_str().unwrap(), &input);
+            let diagnostic = Diagnostic::error()
+                .with_message(error.to_string())
+                .with_labels(vec![Label::primary((), error.offset()..error.offset())]);
+            term::emit_into_string(&config, &file, &diagnostic).unwrap()
         } else {
             panic!("expected '{}' to fail", path.display());
         };

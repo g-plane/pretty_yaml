@@ -1,8 +1,8 @@
 ---
 source: yaml_parser/tests/fail.rs
 ---
-parse error at line 2, column 9
-  |
-2 | !invalid{}tag scalar
-  |         ^
-expected `...`
+error: syntax error at offset 12: expected `...`
+  ┌─ invalid-tag.yaml:2:9
+  │
+2 │ !invalid{}tag scalar
+  │         ^

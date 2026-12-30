@@ -1,8 +1,8 @@
 ---
 source: yaml_parser/tests/fail.rs
 ---
-parse error at line 4, column 8
-  |
-4 |        c
-  |        ^
-expected `...`
+error: syntax error at offset 45: expected `...`
+  ┌─ trailing-comment-in-multiline-plain-scalar.yaml:4:8
+  │
+4 │        c
+  │        ^

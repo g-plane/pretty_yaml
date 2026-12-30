@@ -1,8 +1,8 @@
 ---
 source: yaml_parser/tests/fail.rs
 ---
-parse error at line 2, column 17
-  |
-2 | key2: "quoted2" no key: nor value
-  |                 ^
-expected `...`
+error: syntax error at offset 32: expected `...`
+  ┌─ trailing-content-that-looks-like-a-mapping.yaml:2:17
+  │
+2 │ key2: "quoted2" no key: nor value
+  │                 ^

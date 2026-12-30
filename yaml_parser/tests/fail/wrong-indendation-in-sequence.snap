@@ -1,8 +1,8 @@
 ---
 source: yaml_parser/tests/fail.rs
 ---
-parse error at line 4, column 3
-  |
-4 |   - wrong
-  |   ^
-invalid indentation
+error: syntax error at offset 28: invalid indentation
+  ┌─ wrong-indendation-in-sequence.yaml:4:3
+  │
+4 │   - wrong
+  │   ^

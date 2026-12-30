@@ -1,8 +1,8 @@
 ---
 source: yaml_parser/tests/fail.rs
 ---
-parse error at line 2, column 12
-  |
-2 | x: { y: z }in: valid
-  |            ^
-expected `...`
+error: syntax error at offset 15: expected `...`
+  ┌─ invalid-block-mapping-key-on-same-line-as-previous-key.yaml:2:12
+  │
+2 │ x: { y: z }in: valid
+  │            ^

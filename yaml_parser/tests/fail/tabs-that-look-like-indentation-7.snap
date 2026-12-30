@@ -1,8 +1,8 @@
 ---
 source: yaml_parser/tests/fail.rs
 ---
-parse error at line 3, column 5
-  |
-3 |   	b: 2
-  |     ^
-expected `...`
+error: syntax error at offset 16: expected `...`
+  ┌─ tabs-that-look-like-indentation-7.yaml:3:5
+  │
+3 │     b: 2
+  │      ^

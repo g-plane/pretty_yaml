@@ -1,8 +1,8 @@
 ---
 source: yaml_parser/tests/fail.rs
 ---
-parse error at line 2, column 13
-  |
-2 | [ a, b, c ] ]
-  |             ^
-expected `...`
+error: syntax error at offset 16: expected `...`
+  ┌─ flow-sequence-with-invalid-extra-closing-bracket.yaml:2:13
+  │
+2 │ [ a, b, c ] ]
+  │             ^

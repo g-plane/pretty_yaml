@@ -1,8 +1,8 @@
 ---
 source: yaml_parser/tests/fail.rs
 ---
-parse error at line 1, column 9
-  |
-1 | &anchor - sequence entry
-  |         ^
-expected `...`
+error: syntax error at offset 8: expected `...`
+  ┌─ anchor-before-sequence-entry-on-same-line.yaml:1:9
+  │
+1 │ &anchor - sequence entry
+  │         ^

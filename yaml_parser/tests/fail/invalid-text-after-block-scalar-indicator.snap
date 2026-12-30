@@ -1,8 +1,8 @@
 ---
 source: yaml_parser/tests/fail.rs
 ---
-parse error at line 2, column 11
-  |
-2 | folded: > first line
-  |           ^
-expected `...`
+error: syntax error at offset 14: expected `...`
+  ┌─ invalid-text-after-block-scalar-indicator.yaml:2:11
+  │
+2 │ folded: > first line
+  │           ^

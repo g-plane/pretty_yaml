@@ -1,8 +1,8 @@
 ---
 source: yaml_parser/tests/fail.rs
 ---
-parse error at line 3, column 5
-  |
-3 |   no: key
-  |     ^
-expected `...`
+error: syntax error at offset 23: expected `...`
+  ┌─ invalid-mapping-in-plain-scalar.yaml:3:5
+  │
+3 │   no: key
+  │     ^

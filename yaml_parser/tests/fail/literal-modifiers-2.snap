@@ -1,8 +1,8 @@
 ---
 source: yaml_parser/tests/fail.rs
 ---
-parse error at line 1, column 7
-  |
-1 | --- |10
-  |       ^
-invalid block scalar header
+error: syntax error at offset 6: invalid block scalar header
+  ┌─ literal-modifiers-2.yaml:1:7
+  │
+1 │ --- |10
+  │       ^
